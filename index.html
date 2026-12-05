@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>💘 짝사랑 궁합 테스트</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+         background: linear-gradient(135deg, #ffd6e7, #ffc2d9 50%, #e8d5ff); padding: 20px; }
+  .card { background: #fff; border-radius: 24px; padding: 32px 28px; width: 100%; max-width: 400px;
+          box-shadow: 0 12px 40px rgba(255, 105, 160, .25); text-align: center; }
+  h1 { margin: 0 0 6px; font-size: 26px; color: #e8457c; }
+  .sub { margin: 0 0 24px; color: #888; font-size: 14px; }
+  label { display: block; text-align: left; font-size: 14px; color: #a0446a; margin: 0 0 6px 4px; font-weight: 600; }
+  input { width: 100%; padding: 14px; margin-bottom: 14px; border: 2px solid #ffd0e0;
+          border-radius: 14px; font-size: 16px; outline: none; }
+  input:focus { border-color: #ff7aa8; }
+  .safe { font-size: 13px; color: #888; margin: 0 0 14px; }
+  button { width: 100%; padding: 15px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 700;
+           color: #fff; background: linear-gradient(90deg, #ff6b9d, #ff8fb3); cursor: pointer; }
+  .result { display: none; margin-top: 24px; }
+  .score { font-size: 64px; font-weight: 800; color: #e8457c; }
+  .names { color: #666; margin-bottom: 8px; }
+  .msg { font-size: 17px; color: #444; line-height: 1.5; }
+  .err { color: #d33; font-size: 14px; min-height: 18px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>💘 짝사랑 궁합 테스트</h1>
+  <p class="sub">나와 짝사랑하는 그 사람, 얼마나 잘 맞을까?</p>
+
+  <label for="me">내 이름</label>
+  <input id="me" type="text" placeholder="예: 김민준" maxlength="30">
+  <label for="crush">짝사랑하는 사람 이름 💗</label>
+  <input id="crush" type="text" placeholder="예: 이서연" maxlength="30">
+
+  <p class="safe">🔒 입력한 이름은 어디에도 저장되지 않아요. 안심하고 입력하세요!</p>
+  <button id="go">궁합 보기</button>
+  <div class="err" id="err"></div>
+
+  <div class="result" id="result">
+    <div class="names" id="names"></div>
+    <div class="score" id="score"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // 이름 순서와 상관없이 항상 같은 점수 (40~100)
+  function score(a, b) {
+    const key = [a, b].sort().join('♥');
+    let h = 2166136261;
+    for (const ch of key) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    return 40 + (h % 61);
+  }
+  function comment(s) {
+    if (s >= 95) return '운명의 상대! 💘 그 사람도 이미 마음이 있을지도?';
+    if (s >= 85) return '찰떡궁합! 용기 내서 먼저 말 걸어 봐요 💕';
+    if (s >= 70) return '꽤 잘 맞아요! 조금씩 가까워져 봐요 😊';
+    if (s >= 55) return '알아가는 재미가 있는 사이 🌱 공통 관심사를 찾아봐요!';
+    return '아직은 시작 단계… 하지만 마음은 노력으로 전해져요! 💪';
+  }
+
+  $('go').addEventListener('click', () => {
+    $('err').textContent = '';
+    const me = $('me').value.trim(), crush = $('crush').value.trim();
+    if (!me || !crush) { $('err').textContent = '이름 두 개를 모두 입력해 주세요.'; return; }
+    const s = score(me, crush);
+    $('names').textContent = `${me} 💗 ${crush}`;
+    $('msg').textContent = comment(s);
+    $('result').style.display = 'block';
+    let n = 0; const t = setInterval(() => {
+      n += 2; if (n >= s) { n = s; clearInterval(t); }
+      $('score').textContent = n + '%';
+    }, 20);
+  });
+</script>
+</body>
+</html>
