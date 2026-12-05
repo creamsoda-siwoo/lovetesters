@@ -1,5 +1,5 @@
 // 짝사랑 궁합 테스트 서버 (외부 패키지 없음)
-// 이름은 저장하지 않고, 점수와 시간만 통계용으로 저장합니다.
+// 사용자에게 저장 사실을 알리고 동의를 받은 경우에만 이름과 점수를 저장합니다.
 // 실행: ADMIN_PASSWORD=비밀번호 node server.js
 const http = require('http');
 const fs = require('fs');
@@ -23,7 +23,7 @@ const save = (rows) => fs.writeFileSync(DATA_FILE, JSON.stringify(rows));
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
-    req.on('data', (c) => { body += c; if (body.length > 1e3) req.destroy(); });
+    req.on('data', (c) => { body += c; if (body.length > 1e4) req.destroy(); });
     req.on('end', () => resolve(body));
     req.on('error', reject);
   });
@@ -42,12 +42,16 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
-  // 테스트 1회 기록: 점수만 받음 (이름은 받지도 저장하지도 않음)
+  // 테스트 1회 기록: 동의한 경우에만 저장
   if (req.method === 'POST' && url.pathname === '/api/play') {
-    let score;
-    try { score = Number(JSON.parse(await readBody(req)).score); } catch { return json(res, 400, {}); }
-    if (!Number.isInteger(score) || score < 40 || score > 100) return json(res, 400, {});
-    const rows = load(); rows.push({ score, at: new Date().toISOString() }); save(rows);
+    let d;
+    try { d = JSON.parse(await readBody(req)); } catch { return json(res, 400, {}); }
+    const score = Number(d.score);
+    const me = String(d.me || '').trim().slice(0, 30);
+    const crush = String(d.crush || '').trim().slice(0, 30);
+    if (d.consent !== true) return json(res, 400, { error: '동의가 필요해요.' });
+    if (!me || !crush || !Number.isInteger(score) || score < 40 || score > 100) return json(res, 400, {});
+    const rows = load(); rows.push({ me, crush, score, at: new Date().toISOString() }); save(rows);
     return json(res, 200, { ok: true });
   }
 
@@ -66,6 +70,7 @@ http.createServer(async (req, res) => {
       today: rows.filter((r) => r.at.startsWith(today)).length,
       average: rows.length ? Math.round(rows.reduce((s, r) => s + r.score, 0) / rows.length) : 0,
       buckets,
+      records: rows.slice().reverse(),
     });
   }
 

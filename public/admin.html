@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>관리자 - 이용 통계</title>
+<title>관리자</title>
 <style>
   body { font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; max-width: 640px;
          margin: 40px auto; padding: 0 16px; color: #333; }
@@ -18,15 +18,18 @@
   .tile b { display: block; font-size: 30px; color: #e8457c; }
   .bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
   .bar span:first-child { width: 70px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+  th { background: #fff0f5; }
   .bar .fill { height: 20px; background: #ff8fb3; border-radius: 6px; min-width: 2px; }
 </style>
 </head>
 <body>
-<h1>📊 관리자 - 이용 통계</h1>
-<p class="note">이름은 저장되지 않아서 여기서도 볼 수 없어요. 테스트 횟수와 점수만 보여요.</p>
+<h1>📊 관리자</h1>
+<p class="note">이용자들은 입력 화면에서 이름이 저장되고 관리자가 볼 수 있다는 안내에 동의한 뒤 테스트했어요.</p>
 <input id="pw" type="password" placeholder="관리자 비밀번호">
 <button id="load">불러오기</button>
-<button id="clear" class="gray">통계 초기화</button>
+<button id="clear" class="gray">기록 초기화</button>
 <div class="err" id="err"></div>
 <div id="out" hidden>
   <div class="tiles">
@@ -36,6 +39,11 @@
   </div>
   <h3>점수 분포</h3>
   <div id="bars"></div>
+  <h3>기록</h3>
+  <table>
+    <thead><tr><th>시간</th><th>내 이름</th><th>짝사랑 상대</th><th>점수</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
 </div>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -56,10 +64,18 @@
       row.innerHTML = `<span>${k}점</span><span class="fill" style="width:${v / max * 300}px"></span><span>${v}회</span>`;
       $('bars').appendChild(row);
     }
+    $('rows').innerHTML = '';
+    for (const r of d.records) {
+      const tr = document.createElement('tr');
+      [new Date(r.at).toLocaleString('ko-KR'), r.me, r.crush, r.score + '%'].forEach((v) => {
+        const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      });
+      $('rows').appendChild(tr);
+    }
     $('out').hidden = false;
   }
   $('load').onclick = show;
-  $('clear').onclick = async () => { if (confirm('통계를 초기화할까요?') && await call('DELETE')) show(); };
+  $('clear').onclick = async () => { if (confirm('모든 기록을 삭제할까요?') && await call('DELETE')) show(); };
 </script>
 </body>
 </html>

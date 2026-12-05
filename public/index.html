@@ -17,7 +17,11 @@
   input { width: 100%; padding: 14px; margin-bottom: 14px; border: 2px solid #ffd0e0;
           border-radius: 14px; font-size: 16px; outline: none; }
   input:focus { border-color: #ff7aa8; }
-  .safe { font-size: 13px; color: #888; margin: 0 0 14px; }
+  .notice { background: #fff5f8; border: 1px solid #ffd0e0; border-radius: 12px; padding: 12px;
+            font-size: 13px; color: #a0446a; text-align: left; margin: 0 0 14px; line-height: 1.5; }
+  .notice .agree { display: flex; gap: 8px; align-items: center; margin: 8px 0 0; color: #555; font-weight: 400; cursor: pointer; }
+  .notice .agree input { width: auto; margin: 0; padding: 0; }
+  button:disabled { opacity: .5; cursor: default; }
   button { width: 100%; padding: 15px; border: 0; border-radius: 14px; font-size: 17px; font-weight: 700;
            color: #fff; background: linear-gradient(90deg, #ff6b9d, #ff8fb3); cursor: pointer; }
   .result { display: none; margin-top: 24px; }
@@ -37,8 +41,12 @@
   <label for="crush">짝사랑하는 사람 이름 💗</label>
   <input id="crush" type="text" placeholder="예: 이서연" maxlength="30">
 
-  <p class="safe">🔒 입력한 이름은 어디에도 저장되지 않아요. (이용 횟수와 점수만 통계로 남아요)</p>
-  <button id="go">궁합 보기</button>
+  <div class="notice">
+    ⚠️ <b>안내</b>: 입력한 두 이름과 점수는 <b>서버에 저장되고, 이 사이트를 만든 사람이 볼 수 있어요.</b>
+    비밀로 하고 싶다면 입력하지 마세요.
+    <label class="agree"><input id="consent" type="checkbox"> 위 내용을 확인했고 동의해요</label>
+  </div>
+  <button id="go" disabled>궁합 보기</button>
   <div class="err" id="err"></div>
 
   <div class="result" id="result">
@@ -65,6 +73,7 @@
     return '아직은 시작 단계… 하지만 마음은 노력으로 전해져요! 💪';
   }
 
+  $('consent').addEventListener('change', (e) => { $('go').disabled = !e.target.checked; });
   $('go').addEventListener('click', () => {
     $('err').textContent = '';
     const me = $('me').value.trim(), crush = $('crush').value.trim();
@@ -74,7 +83,7 @@
     $('msg').textContent = comment(s);
     $('result').style.display = 'block';
     fetch('/api/play', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ score: s }) }).catch(() => {});
+      body: JSON.stringify({ me, crush, score: s, consent: $('consent').checked }) }).catch(() => {});
     let n = 0; const t = setInterval(() => {
       n += 2; if (n >= s) { n = s; clearInterval(t); }
       $('score').textContent = n + '%';
