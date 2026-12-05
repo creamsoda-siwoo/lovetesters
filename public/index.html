@@ -37,7 +37,7 @@
   <label for="crush">짝사랑하는 사람 이름 💗</label>
   <input id="crush" type="text" placeholder="예: 이서연" maxlength="30">
 
-  <p class="safe">🔒 입력한 이름은 어디에도 저장되지 않아요. 안심하고 입력하세요!</p>
+  <p class="safe">🔒 입력한 이름은 어디에도 저장되지 않아요. (이용 횟수와 점수만 통계로 남아요)</p>
   <button id="go">궁합 보기</button>
   <div class="err" id="err"></div>
 
@@ -73,6 +73,8 @@
     $('names').textContent = `${me} 💗 ${crush}`;
     $('msg').textContent = comment(s);
     $('result').style.display = 'block';
+    fetch('/api/play', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ score: s }) }).catch(() => {});
     let n = 0; const t = setInterval(() => {
       n += 2; if (n >= s) { n = s; clearInterval(t); }
       $('score').textContent = n + '%';

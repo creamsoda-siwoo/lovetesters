@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관리자 - 이용 통계</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; max-width: 640px;
+         margin: 40px auto; padding: 0 16px; color: #333; }
+  h1 { color: #e8457c; }
+  input, button { padding: 10px 14px; font-size: 15px; border-radius: 10px; border: 1px solid #ccc; }
+  button { background: #ff6b9d; color: #fff; border: 0; cursor: pointer; }
+  button.gray { background: #999; }
+  .note { color: #888; font-size: 13px; }
+  .err { color: #d33; margin-top: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
+  .tile { background: #fff0f5; border-radius: 14px; padding: 16px; text-align: center; }
+  .tile b { display: block; font-size: 30px; color: #e8457c; }
+  .bar { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .bar span:first-child { width: 70px; font-size: 14px; }
+  .bar .fill { height: 20px; background: #ff8fb3; border-radius: 6px; min-width: 2px; }
+</style>
+</head>
+<body>
+<h1>📊 관리자 - 이용 통계</h1>
+<p class="note">이름은 저장되지 않아서 여기서도 볼 수 없어요. 테스트 횟수와 점수만 보여요.</p>
+<input id="pw" type="password" placeholder="관리자 비밀번호">
+<button id="load">불러오기</button>
+<button id="clear" class="gray">통계 초기화</button>
+<div class="err" id="err"></div>
+<div id="out" hidden>
+  <div class="tiles">
+    <div class="tile"><b id="total">0</b>전체 테스트</div>
+    <div class="tile"><b id="today">0</b>오늘 테스트</div>
+    <div class="tile"><b id="avg">0</b>평균 점수</div>
+  </div>
+  <h3>점수 분포</h3>
+  <div id="bars"></div>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  async function call(method) {
+    $('err').textContent = '';
+    const r = await fetch('/api/stats', { method, headers: { 'x-admin-password': $('pw').value } });
+    const d = await r.json();
+    if (!r.ok) { $('err').textContent = d.error; return null; }
+    return d;
+  }
+  async function show() {
+    const d = await call('GET'); if (!d) return;
+    $('total').textContent = d.total; $('today').textContent = d.today; $('avg').textContent = d.average + '%';
+    const max = Math.max(1, ...Object.values(d.buckets));
+    $('bars').innerHTML = '';
+    for (const [k, v] of Object.entries(d.buckets)) {
+      const row = document.createElement('div'); row.className = 'bar';
+      row.innerHTML = `<span>${k}점</span><span class="fill" style="width:${v / max * 300}px"></span><span>${v}회</span>`;
+      $('bars').appendChild(row);
+    }
+    $('out').hidden = false;
+  }
+  $('load').onclick = show;
+  $('clear').onclick = async () => { if (confirm('통계를 초기화할까요?') && await call('DELETE')) show(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "lovetesters",
+  "version": "1.0.0",
+  "description": "짝사랑 궁합 테스트 (이름은 저장하지 않고 이용 통계만 기록)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
